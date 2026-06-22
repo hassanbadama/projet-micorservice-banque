@@ -32,24 +32,47 @@ public class CompteListener {
     //     public Long getId() { return id; }
     //     public void setId(Long id) { this.id = id; }
     // }
-    // Classe interne pour mapper le JSON entrant corrigée
+    // Classe interne pour mapper le JSON entrant 
+
+
+
     public static class UserValidatedPayload {
         private Long iuser; //  Doit s'appeler iuser (en minuscules) pour correspondre au JSON !
-        private String prenom;
+        private String typeCompte;
+        private String idOperateur;
         private String nom;
-        private String email;
+        private String dateNaissance;
+        public Long getIuser() {
+            return iuser;
+        }
+        public void setIuser(Long iuser) {
+            this.iuser = iuser;
+        }
+        public String getTypeCompte() {
+            return typeCompte;
+        }
+        public void setTypeCompte(String typeCompte) {
+            this.typeCompte = typeCompte;
+        }
+        public String getIdOperateur() {
+            return idOperateur;
+        }
+        public void setIdOperateur(String idOperateur) {
+            this.idOperateur = idOperateur;
+        }
+        public String getNom() {
+            return nom;
+        }
+        public void setNom(String nom) {
+            this.nom = nom;
+        }
+        public String getDateNaissance() {
+            return dateNaissance;
+        }
+        public void setDateNaissance(String dateNaissance) {
+            this.dateNaissance = dateNaissance;
+        }
 
-        // Getter et Setter pour iuser
-        public Long getIuser() { return iuser; }
-        public void setIuser(Long iuser) { this.iuser = iuser; }
-
-        // Tes autres Getters / Setters
-        public String getPrenom() { return prenom; }
-        public void setPrenom(String prenom) { this.prenom = prenom; }
-        public String getNom() { return nom; }
-        public void setNom(String nom) { this.nom = nom; }
-        public String getEmail() { return email; }
-        public void setEmail(String email) { this.email = email; }
     }
 
     @RabbitListener(queues = "queue-compte")
@@ -66,18 +89,24 @@ public class CompteListener {
             // 1. Initialisation de l'entité de compte bancaire
             Compte nouveauCompte = new Compte();
             String uniqueSuffix = String.valueOf((int)(Math.random() * 89999) + 10000);
-            nouveauCompte.setIdCompte(payload.getIuser());
-            nouveauCompte.setNumeroCompte("CM-ECO-" + payload.getNom().toUpperCase() + "-" + uniqueSuffix);
-            nouveauCompte.setSolde(50000.0); // Solde de bienvenue
-            nouveauCompte.setIdOperateur(payload.getNom());
-            nouveauCompte.setTypeCompte("Orange");
+            nouveauCompte.setIdclient(payload.getIuser());
+            nouveauCompte.setNumeroCompte("CM-ECO-" + payload.getIdOperateur().toUpperCase() + "-" + uniqueSuffix);
+            nouveauCompte.setSolde(0.0); // Solde de bienvenue
+            nouveauCompte.setIdOperateur(payload.getTypeCompte());
+            nouveauCompte.setTypeCompte(payload.getDateNaissance());
             nouveauCompte.setDevise("FCFA");
+            nouveauCompte.setDate(payload.getNom());
 
 
             // 2. Sauvegarde concrète en base de données
             Compte compteEnregistre = compteRepository.save(nouveauCompte);
 
-            System.out.println("[BDD SAVE] Compte persisté avec succès.");
+            System.out.println("payload.getIuser()"+payload.getIuser());
+            System.out.println("payload.getNom()."+payload.getNom());
+            System.out.println("payload.getIdOperateur()"+payload.getIdOperateur());
+            System.out.println("payload.getIdOperateur()"+payload.getIdOperateur());
+            System.out.println("payload.getTypeCompte()."+payload.getTypeCompte());
+            System.out.println("payload.getDateNaissance()."+payload.getDateNaissance());
             System.out.println("Compte ID: " + compteEnregistre.getIdCompte() + " | N°: " + compteEnregistre.getNumeroCompte());
             
         } catch (Exception e) {

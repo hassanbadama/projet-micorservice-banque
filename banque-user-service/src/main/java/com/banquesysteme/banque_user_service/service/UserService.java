@@ -53,23 +53,34 @@ public class UserService {
     public User getUserValider(Long id, String status) {
            User user = rUserRepository.findById(id).get();
            user.setStatus("Approuve");
-            System.out.println("Utilisateur validé localement : " + user.getNom());
-            // 2. Préparation du message pour le bus AMQP
-            UserDto event = new UserDto(user.getIUser(), user.getNom(),user.getPrenom(), user.getEmail());
-            // 3. Envoi dans RabbitMQ
-            System.out.println("++++id+++ " + user.getIUser());
-            rabbitTemplate.convertAndSend(
-                UserRabbitConfig.EXCHANGE_NAME, 
-                UserRabbitConfig.ROUTING_KEY, 
-                event
-            );
-            System.out.println("Événement 'user.validated' publié dans RabbitMQ pour " + user.getNom());
+            // System.out.println("Utilisateur validé localement : " + user.getNom());
+            // // 2. Préparation du message pour le bus AMQP
+            // UserDto event = new UserDto(user.getIUser(), user.getNom(),user.getPrenom(), user.getEmail());
+            // // 3. Envoi dans RabbitMQ
+            // System.out.println("++++id+++ " + user.getIUser());
+            // rabbitTemplate.convertAndSend(
+            //     UserRabbitConfig.EXCHANGE_NAME, 
+            //     UserRabbitConfig.ROUTING_KEY, 
+            //     event
+            // );
+            // System.out.println("Événement 'user.validated' publié dans RabbitMQ pour " + user.getNom());
         return rUserRepository.save(user);
            //  .orElseThrow(() -> new ExceptionManager("Hospital unfound", HttpStatus.NOT_FOUND));
     }
     public User getUserRejeter(Long id) {
         User user = rUserRepository.findById(id).get();
         user.setStatus("REJETE");
+
+        UserDto event = new UserDto(user.getIUser(),user.getDateCreation());
+        // 3. Envoi dans RabbitMQ
+        System.out.println("++++id+++ " + user.getIUser());
+        rabbitTemplate.convertAndSend(
+            UserRabbitConfig.EXCHANGE_NAME, 
+            UserRabbitConfig.ROUTING_KEY, 
+            event
+        );
+
+
        return rUserRepository.save(user);
            //  .orElseThrow(() -> new ExceptionManager("Hospital unfound", HttpStatus.NOT_FOUND));
     }
@@ -77,9 +88,10 @@ public class UserService {
 
     @Transactional
     public User createUser(UserDto dto) {
-        LocalDate aujourdhui = LocalDate.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        String dateFormatee = aujourdhui.format(formatter);
+        // LocalDate aujourdhui = LocalDate.now();
+        // DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        // String dateFormatee = aujourdhui.format(formatter);
+        String anneeString = String.valueOf(LocalDate.now().getYear());
         User user = new User();
         user.setIUser(dto.getIUser());
         user.setNom(dto.getNom());
@@ -87,10 +99,21 @@ public class UserService {
         user.setMotDePasseChiffre(dto.getMotDePasseChiffre());
         user.setRole(dto.getRole());
         user.setEmail(dto.getEmail());
-        user.setDateCreation(dateFormatee);
+        user.setDateCreation(anneeString);
         user.setDateNaissance(dto.getDateNaissance());
         user.setStatus(dto.getStatus());
-        return rUserRepository.save(user);
+        user = rUserRepository.save(user);
+//envoyer producer pour creer compte
+        UserDto event = new UserDto(user.getIUser(), dto.getTypeCompte(),dto.getIdOperateur(),dto.getNom(),anneeString);
+        // 3. Envoi dans RabbitMQ
+        System.out.println("++++id+++ " + user.getIUser());
+        rabbitTemplate.convertAndSend(
+            UserRabbitConfig.EXCHANGE_NAME, 
+            UserRabbitConfig.ROUTING_KEY, 
+            event
+        );
+
+        return user;
     }
 
     @Transactional

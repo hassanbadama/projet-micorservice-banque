@@ -16,6 +16,8 @@ public class UserDto implements Serializable {
     private String email;
     private String dateNaissance;
     private String status;
+    private String typeCompte;
+    private String idOperateur;
     
 
 
@@ -33,12 +35,22 @@ public class UserDto implements Serializable {
     }
 
     
-    public UserDto(Long iUser, String nom, String prenom, String email) {
+
+    
+
+    public UserDto(Long iUser, String dateNaissance, String typeCompte, String idOperateur, String nom) {
         this.iUser = iUser;
+        this.typeCompte = typeCompte;
+        this.idOperateur = idOperateur;
         this.nom = nom;
-        this.prenom = prenom;
-        this.email = email;
+        this.dateNaissance = dateNaissance;
     }
+
+    public UserDto(Long iUser, String dateNaissance) {
+        this.iUser = iUser;
+        this.dateNaissance = dateNaissance;
+    }
+
     public UserDto() {
     }
 

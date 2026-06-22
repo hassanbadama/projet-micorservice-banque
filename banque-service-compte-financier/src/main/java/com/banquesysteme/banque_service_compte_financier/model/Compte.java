@@ -2,56 +2,31 @@
 package com.banquesysteme.banque_service_compte_financier.model;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Transient;
+import lombok.Data;
+
 import org.springframework.data.domain.Persistable;
 
 @Entity
-public class Compte implements Persistable<Long> {
+@Data
+public class Compte {
 
     @Id
-    private Long idCompte; // ID assigné manuellement depuis payload.getId()
-
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // MySQL va gérer tout seul
+    private Long idCompte; 
+    
     private String numeroCompte;
     private Double solde;
     private String idOperateur;
     private String typeCompte;
     private String devise;
+    private Long idclient;
+    private String date;
 
-    //  AJOUT : Champ technique pour indiquer à JPA l'état de l'entité
-    @Transient
-    private boolean isNew = true;
-
-    // --- Implémentation des méthodes de l'interface Persistable ---
-
-    @Override
-    public Long getId() {
-        return this.idCompte;
-    }
-
-    @Override
-    public boolean isNew() {
-        return this.isNew;
-    }
-
-    // Méthode utilitaire pour changer l'état après chargement si nécessaire
-    public void setNew(boolean isNew) {
-        this.isNew = isNew;
-    }
-
-    // --- Tes Getters et Setters existants ---
-    public Long getIdCompte() { return idCompte; }
-    public void setIdCompte(Long idCompte) { this.idCompte = idCompte; }
-    public String getNumeroCompte() { return numeroCompte; }
-    public void setNumeroCompte(String numeroCompte) { this.numeroCompte = numeroCompte; }
-    public Double getSolde() { return solde; }
-    public void setSolde(Double solde) { this.solde = solde; }
-    public String getIdOperateur() { return idOperateur; }
-    public void setIdOperateur(String idOperateur) { this.idOperateur = idOperateur; }
-    public String getTypeCompte() { return typeCompte; }
-    public void setTypeCompte(String typeCompte) { this.typeCompte = typeCompte; }
-    public String getDevise() { return devise; }
-    public void setDevise(String devise) { this.devise = devise; }
+    // Pas besoin de Persistable, pas besoin de isNew, pas besoin de surcharger getId()
 }
 
 
